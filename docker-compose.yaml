@@ -1,0 +1,32 @@
+services:
+  backend:
+    image: banking-be:1.0
+    build:
+      context: ./backend
+    container_name: banking-be
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    image: banking-fe:1.0
+    build:
+      context: ./frontend
+    container_name: banking-fe
+    expose:
+      - "4200"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  reverse-proxy:
+    image: banking-proxy:1.0
+    build:
+      context: ./reverse-proxy
+    container_name: banking-proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped

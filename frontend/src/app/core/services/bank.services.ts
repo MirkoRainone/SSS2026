@@ -10,8 +10,8 @@ import {
   providedIn: 'root'
 })
 export class BankService {
-  // Ensure your FastAPI app is running on this URL
-  private apiUrl = 'http://127.0.0.1:8000';
+  // Ensure your FastAPI app is reachable through the reverse proxy
+  private apiUrl = '/api';
 
   constructor(private http: HttpClient) {}
 

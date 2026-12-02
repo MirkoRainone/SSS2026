@@ -52,3 +52,29 @@ Open `http://localhost:4200` in your browser. The backend allows requests from t
 ## Notes
 
 This application is a demonstration backend, not a production banking system. It uses a local SQLite database and includes a starter balance when creating a user.
+
+## Docker & Reverse Proxy (Messa in produzione multiservizi)
+
+### 1. Build e tag delle immagini
+
+```bash
+docker build -t banking-be:1.0 ./backend
+docker build -t banking-fe:1.0 ./frontend
+docker build -t banking-proxy:1.0 ./reverse-proxy
+```
+
+### 2. Avvio con Docker Compose
+
+```bash
+docker compose up -d
+```
+
+L'applicazione sarà raggiungibile su `http://localhost` (porta `80` tramite il reverse proxy Nginx):
+- `/` -> Frontend Angular (`banking-fe:1.0`)
+- `/api/` -> Backend FastAPI (`banking-be:1.0`)
+
+Per fermare i container:
+
+```bash
+docker compose down
+```
