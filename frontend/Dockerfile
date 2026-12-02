@@ -5,10 +5,10 @@ WORKDIR /repo
 # Installa git per clonare il repository in fase di build
 RUN apk add --no-cache git
 
-ARG REPO_URL=https://github.com/MirkoRainone/SSS2026.git
-ARG BRANCH=main
+ARG REPO_URL=https://github.com/mmenapace/SomeBankingApp.git
+ARG BRANCH=develop
 
-# Clona il repository in fase di build
+# Clona il branch develop in fase di build
 RUN git clone --depth 1 --branch ${BRANCH} ${REPO_URL} .
 
 WORKDIR /repo/frontend
@@ -16,8 +16,8 @@ WORKDIR /repo/frontend
 # Installa le dipendenze
 RUN npm ci
 
-# Assicura che le chiamate API passino dal reverse proxy (/api)
-RUN sed -i "s|http://127.0.0.1:8000|/api|g" src/app/core/services/bank.services.ts
+# Instrada le chiamate API attraverso il reverse proxy (/api) mantenendo un URL assoluto valido per auth.interceptor.ts
+RUN ["node", "-e", "const fs=require('fs'); const p='src/app/core/auth.ts'; fs.writeFileSync(p, fs.readFileSync(p,'utf8').replace(\"'http://127.0.0.1:8000'\", \"window.location.origin + '/api'\"));"]
 
 # Espone la porta di default di Angular
 EXPOSE 4200

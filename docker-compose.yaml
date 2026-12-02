@@ -1,11 +1,31 @@
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.5
+    container_name: banking-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./keycloak/banking-realm.json:/opt/keycloak/data/import/banking-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+    restart: unless-stopped
+
   backend:
     image: banking-be:1.0
     build:
       context: ./backend
     container_name: banking-be
+    environment:
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/banking
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/banking/protocol/openid-connect/certs
+      KEYCLOAK_AUDIENCE: banking-api
     expose:
       - "8000"
+    depends_on:
+      - keycloak
     restart: unless-stopped
 
   frontend:
@@ -17,6 +37,7 @@ services:
       - "4200"
     depends_on:
       - backend
+      - keycloak
     restart: unless-stopped
 
   reverse-proxy:
@@ -30,3 +51,6 @@ services:
       - backend
       - frontend
     restart: unless-stopped
+
+volumes:
+  keycloak-data:
